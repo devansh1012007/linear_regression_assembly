@@ -38,7 +38,7 @@ jobs:
           cp docs/architecture.md docs/numerical_stability.md docs/performance.md "dist/asm-ols-$VERSION/docs/"
           tar -C dist -czf "dist/asm-ols-$VERSION-linux-x86_64.tar.gz" "asm-ols-$VERSION"
           sha256sum "dist/asm-ols-$VERSION-linux-x86_64.tar.gz" > dist/SHA256SUMS.txt
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: asm-ols-release
           path: dist/*
