@@ -1,0 +1,79 @@
+name: Capture asm-ols README screenshot
+
+on:
+  push:
+    paths:
+      - ".github/workflows/readme-screenshot.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: asm-ols-readme-screenshot
+  cancel-in-progress: false
+
+jobs:
+  capture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Install native toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y nasm gcc make
+      - name: Build asm-ols
+        run: make harness
+      - name: Prepare deterministic regression sample and run the assembly-backed fit
+        run: |
+          cat > /tmp/ols-sample.csv <<'CSV'
+          x,y
+          1,3.1
+          2,5.0
+          3,8.2
+          4,10.8
+          5,13.1
+          6,15.9
+          7,19.2
+          8,21.8
+          9,24.9
+          10,28.1
+          CSV
+          ./build/cli/asm-ols fit /tmp/ols-sample.csv --target y --features x --method auto --confint 2>&1 | tee /tmp/asm-ols-fit.txt
+      - name: Install screenshot browser
+        run: |
+          python3 -m pip install playwright
+          python3 -m playwright install --with-deps chromium
+      - name: Capture actual fit output
+        run: |
+          python3 scripts/render_screenshot.py \
+            "asm-ols — x86-64 Assembly Regression Fit" \
+            "./build/cli/asm-ols fit /tmp/ols-sample.csv --target y --features x --method auto --confint" \
+            /tmp/asm-ols-fit.txt \
+            docs/screenshots/ols-fit.png
+      - name: Embed screenshot in README
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path("README.md"); s=p.read_text(encoding="utf-8")
+          block="""## CLI demonstration
+
+          This screenshot shows the output of the built NASM-backed CLI fitting a small deterministic sample dataset. It is a reproducible smoke demonstration, not a benchmark result.
+
+          ![asm-ols regression fit output](docs/screenshots/ols-fit.png)
+
+          """
+          if "docs/screenshots/ols-fit.png" not in s:
+              marker="## Architecture at a glance"
+              if marker not in s: raise SystemExit("README insertion point missing")
+              s=s.replace(marker,block+marker,1); p.write_text(s,encoding="utf-8")
+          PY
+      - name: Commit screenshot and README
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/screenshots/ols-fit.png README.md
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "docs: add asm-ols CLI screenshot"
+          git push
