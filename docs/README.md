@@ -14,6 +14,7 @@ file or report it came from. Predictions are written into `perf-log.md`
 4. `architecture.md` — module map, call graph, workspace layouts, kernel inventory
 5. `numerical_stability.md` — the numerics stack and its evidence
 6. `performance.md` — machine characterization, kernel measurements, honest gate status
+7. `runbook.md` — the full evidence chain: every test + benchmark command, artifact → producer map, and the rules for updating `README.md`
 
 ## Layout
 
@@ -24,6 +25,7 @@ file or report it came from. Predictions are written into `perf-log.md`
 | `architecture.md` | module map, `ols_fit` call graph, workspace/struct layouts |
 | `numerical_stability.md` | pivot-shifted compensated numerics; NIST evidence; guards |
 | `performance.md` | machine limits, gram v1→v3 history, gate status, baseline plan |
+| `runbook.md` | full chain runbook: data → verify → benches → artifacts → README discipline |
 | `perf-log.md` | append-only predictions → measurements ledger (every kernel) |
 | `agent-comms.md` | append-only cross-session log (findings, decisions, handoffs) |
 | `adr/` | architecture decision records: 0001-0012 (0004 never issued) |
@@ -49,8 +51,10 @@ file or report it came from. Predictions are written into `perf-log.md`
 
 ```sh
 make verify        # lint + harness + full test pyramid (CI equivalent)
-make repro         # verify + bench + bench-report (regenerates results/)
+make repro         # verify + bench + bench-report + plots + ladder
 ```
+See `runbook.md` for the complete chain (NIST data provenance, kappa study,
+gram benches, E2E/fuzz/mutation, and the perf-log/README update discipline).
 
 ## Known documentation debts
 

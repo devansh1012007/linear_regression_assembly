@@ -26,7 +26,7 @@ TEST_BINS  = build/tests/test_abi build/tests/test_guard \
              build/tests/test_guard_full build/tests/test_guard_p2 \
              build/tests/test_upper_half
 
-.PHONY: all harness test verify lint bench bench-report plots repro clean
+.PHONY: all harness test verify lint bench bench-report plots ladder repro clean
 .DEFAULT_GOAL := all
 
 all: harness
@@ -106,11 +106,28 @@ bench: harness
 bench-report:
 	$(PYTHON) tools/update_perflog.py
 
+# baseline ladder rungs (bench/ladder/run_ladder.py drives build/bench/ladder_o{2,3};
+# both binaries carry all C rungs and differ only in the -O level; -mavx2 -mfma
+# is required by the intrinsics rung - without it gcc errors on the AVX ABI)
+build/bench:
+	@mkdir -p build/bench
+
+build/bench/ladder_o2: bench/ladder/gram_ladder.c build/lib/libols.so | build/bench
+	$(CC) -O2 -mavx2 -mfma -std=c11 -Wall -Wextra -Werror -Iinclude $< \
+		-Lbuild/lib -lols -lm -Wl,-rpath,$(CURDIR)/build/lib -o $@
+
+build/bench/ladder_o3: bench/ladder/gram_ladder.c build/lib/libols.so | build/bench
+	$(CC) -O3 -mavx2 -mfma -std=c11 -Wall -Wextra -Werror -Iinclude $< \
+		-Lbuild/lib -lols -lm -Wl,-rpath,$(CURDIR)/build/lib -o $@
+
+ladder: harness build/bench/ladder_o2 build/bench/ladder_o3
+	$(PYTHON) bench/ladder/run_ladder.py
+
 # DoD-3 evidence plots from committed raw results (no re-measurement)
 plots:
 	$(PYTHON) tools/make_plots.py
 
-repro: verify bench bench-report plots
+repro: verify bench bench-report plots ladder
 	@echo "repro: results under results/ regenerated from source"
 
 clean:

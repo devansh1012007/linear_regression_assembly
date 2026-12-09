@@ -259,3 +259,27 @@ this session: bench/kernels/avx512_probe.c -> results/avx512-probe.json
 (zmm 93.59 vs ymm 50.84 GFLOP/s, ratio 1.84; L1 load 145.96 vs 118.84
 GB/s; dram_1t 21.39; p* 34.0 vs 23.4 committed) — triage: see
 docs/reports/stretch-triage.md + results/avx512-probe.json.
+
+## 2026-11-27T06:30Z session-10 — runbook landed; two reproducibility gaps closed
+Delivery: docs/runbook.md (full evidence chain: artifact->producer map,
+NIST data provenance + refresh/verify commands, verify/bench/test drivers,
+kappa study, E2E/fuzz/mutation, plots, perf-log/README update discipline,
+guarded PR merge). Two gaps it exposed are fixed in the same change:
+(1) build/bench/ladder_o{2,3} had NO recorded build command anywhere
+(phase-5 session built them ad hoc) and `make repro` did NOT actually
+re-run the ladder despite run_ladder.py's own note and the phase-5
+report promising "re-run on bare metal via make repro" -> Makefile now
+has ladder_o2/ladder_o3 targets + `ladder` phony, wired into `repro`
+(gcc flags verified: -mavx2 -mfma is REQUIRED by the intrinsics rung,
+without it gcc fails the AVX ABI). (2) matplotlib was missing from
+requirements.txt while `make plots` needs it -> added (CI unaffected: the
+workflow pip-installs numpy mpmath scipy only, and never runs plots).
+Re-verification on the final content: `make verify` ALL GREEN (clean
+build; every regenerated test artifact byte-identical to committed —
+nist-phase1/2/3, pyramid-summary, binary-size; plots also reproduce
+byte-identical PNGs from the committed JSONs), `make ladder` end-to-end
+OK (4.4 s; ladder.json then restored to the committed evidence values),
+NIST URLs re-verified live: 7/11 committed .dat files byte-identical to
+www.itl.nist.gov, 4 (Norris/Pontius/NoInt1/NoInt2) differ ONLY by CRLF
+(LF committed; content identical after normalization; parse_nist strips
+\r so both forms test identically) — all recorded in runbook §3.1.
