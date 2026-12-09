@@ -1,6 +1,7 @@
 # asm-ols — Ordinary Least Squares in x86-64 Assembly
 
 [![CI](https://github.com/devansh1012007/linear_regression_assembly/actions/workflows/verify.yml/badge.svg)](https://github.com/devansh1012007/linear_regression_assembly/actions/workflows/verify.yml)
+[![Release workflow](https://github.com/devansh1012007/linear_regression_assembly/actions/workflows/.github/workflows/release.yml/badge.svg)](https://github.com/devansh1012007/linear_regression_assembly/actions/workflows/.github/workflows/release.yml)
 
 A numerical computing project that implements ordinary least squares (OLS) in hand-written **NASM x86-64 assembly**, with a C ABI, Python-based verification harness, benchmark tooling, and reproducible evidence.
 
