@@ -17,6 +17,12 @@ The goal is not to claim that assembly automatically beats NumPy or BLAS. The pr
 - **Parallel path:** row-partitioned multithreaded Gram computation with deterministic merge ordering.
 - **Low-level correctness:** ABI probes, guard-page tests, upper-half/SSE transition checks, mutation testing, parser fuzzing, and differential tests against trusted numerical references.
 
+## CLI demonstration
+
+This screenshot shows the output of the built NASM-backed CLI fitting a small deterministic sample dataset. It is a reproducible smoke demonstration, not a benchmark result.
+
+![asm-ols regression fit output](docs/screenshots/ols-fit.png)
+
 ## Architecture at a glance
 
 ```mermaid
