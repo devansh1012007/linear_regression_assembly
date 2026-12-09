@@ -50,7 +50,7 @@ make bench           # characterize the host and write machine.json
 make repro           # reproduce the documented evidence workflow
 ```
 
-See [`PLAN.md`](PLAN.md) for project gates and [`docs/README.md`](docs/README.md) for the developer and numerical documentation index.
+See [`PLAN.md`](PLAN.md) for project gates and [`docs/README.md`](docs/README.md) for the developer and numerical documentation index. The complete evidence chain — every test and benchmark command, data provenance, and the rules for updating this README — is in [`docs/runbook.md`](docs/runbook.md).
 
 ## Numerical evidence
 
