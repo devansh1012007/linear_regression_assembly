@@ -1,0 +1,61 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify-and-package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Install native and Python toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y nasm gcc make binutils
+          python -m pip install --upgrade pip build
+          python -m pip install -r requirements.txt
+      - name: Full verification
+        run: make verify
+      - name: Build production libraries and CLI
+        run: make harness
+      - name: Package distributable artifacts
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          mkdir -p "dist/asm-ols-$VERSION"/{lib,bin,include,docs}
+          cp build/lib/libols.so build/lib/libols.a "dist/asm-ols-$VERSION/lib/"
+          cp build/cli/asm-ols build/cli/asm-ols-fs "dist/asm-ols-$VERSION/bin/"
+          cp include/ols.h "dist/asm-ols-$VERSION/include/"
+          cp README.md LICENSE "dist/asm-ols-$VERSION/"
+          cp docs/architecture.md docs/numerical_stability.md docs/performance.md "dist/asm-ols-$VERSION/docs/"
+          tar -C dist -czf "dist/asm-ols-$VERSION-linux-x86_64.tar.gz" "asm-ols-$VERSION"
+          sha256sum "dist/asm-ols-$VERSION-linux-x86_64.tar.gz" > dist/SHA256SUMS.txt
+
+  publish-release:
+    needs: verify-and-package
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: asm-ols-release
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 2
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: asm-ols-release
+          path: dist
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release create "$GITHUB_REF_NAME" dist/* --title "asm-ols ${GITHUB_REF_NAME}" --generate-notes --verify-tag
