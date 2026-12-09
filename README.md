@@ -77,6 +77,11 @@ Machine-specific measurements and the reasoning behind these outcomes are in [`r
 - [Architecture decision records](docs/adr/)
 - [Generated results and plots](results/)
 
+## Project governance
+
+- [Contributing guidelines](CONTRIBUTING.md)
+- [Security policy and private vulnerability reporting](SECURITY.md)
+
 ## License
 
 MIT — see [`LICENSE`](LICENSE).
